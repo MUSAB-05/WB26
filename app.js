@@ -37,10 +37,12 @@ let token = (() => {
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function stableId(name) {
+  if(name.trim().toLowerCase()==='thomas g')name='Thoma G.';
   let h = 2166136261;
   for (const ch of name.trim().toLowerCase()) { h ^= ch.codePointAt(0); h = Math.imul(h,16777619); }
   return `p-${(h>>>0).toString(16).padStart(8,'0')}`;
 }
+function isoWeek(s){const d=new Date(`${s}T00:00:00Z`),day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);const y=new Date(Date.UTC(d.getUTCFullYear(),0,1));return{year:d.getUTCFullYear(),week:Math.ceil((((d-y)/86400000)+1)/7)};}
 function toast(message) {
   el.toast.textContent=message; el.toast.classList.add('show');
   clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.toast.classList.remove('show'),2800);
@@ -113,6 +115,7 @@ function applyStaticConfig() {
   state.team={...state.team,name:staticConfig.teamName,min_players:Number(staticConfig.minimumPlayers||4),timezone:staticConfig.timezone||'Europe/Oslo',cutoff_time:staticConfig.cutoffTime||'21:00',vote_reminder_time:staticConfig.voteReminderTime||'19:00',training_reminder_time:staticConfig.trainingReminderTime||'10:00',training_time:staticConfig.trainingTime||'19:00'};
   if(configuredPlayers.length)state.players=configuredPlayers;
   state.guests ||= {};
+  for(const w of state.weeks){const v=isoWeek(w.thursday_date);w.iso_week=v.week;w.iso_year=v.year;}
   state.weeks.sort((a,b)=>a.thursday_date.localeCompare(b.thursday_date));
   recalc();
 }
